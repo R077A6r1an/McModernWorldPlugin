@@ -83,8 +83,6 @@ public class StorageDatabaseChestController implements Listener {
     }
 
     private void flushChest(Location location) {
-        this.plugin.getLog().debug("Chest flushing registered.");
-
         Block block = location.getBlock();
         if (!(block.getState() instanceof Chest chest)) return;
 
@@ -95,10 +93,15 @@ public class StorageDatabaseChestController implements Listener {
 
         if (storageName.isEmpty()) return;
 
+        // Check if block inventory is currently empty
+        Inventory inv = chest.getBlockInventory();
+        if(inv.isEmpty()) return;
+
+        // Not empty chest, so flush
+        this.plugin.getLog().debug("Chest flushing registered.");
+
         StorageDatabase storage = manager.getStorage(storageName);
         if(storage == null) return;
-
-        Inventory inv = chest.getBlockInventory();
 
         for(ItemStack stack : inv.getContents()) {
             if (stack == null || stack.getType() == Material.AIR) continue;
@@ -106,12 +109,12 @@ public class StorageDatabaseChestController implements Listener {
         }
 
         inv.clear();
-        manager.saveStorage(storageName);
     }
 
     private void tick() {
         for(var chest: this.trackedRedstoneChests) {
             this.flushChest(chest);
         }
+        this.manager.saveModified();
     }
 }

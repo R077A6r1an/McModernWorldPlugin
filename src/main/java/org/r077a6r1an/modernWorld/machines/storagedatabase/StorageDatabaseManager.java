@@ -117,9 +117,19 @@ public class StorageDatabaseManager {
         for (String name : new HashSet<>(cache.keySet())) {
             long last = lastAccess.getOrDefault(name, now);
             if (now - last > idleTimeoutMs) {
+                this.plugin.getLog().debug("Unloading database " + name);
                 saveStorage(name);
                 cache.remove(name);
                 lastAccess.remove(name);
+            }
+        }
+    }
+
+    void saveModified() {
+        long now = System.currentTimeMillis();
+        for(var modified: this.lastAccess.entrySet()) {
+            if(now - modified.getValue() < 1000) {
+                this.saveStorage(modified.getKey());
             }
         }
     }

@@ -15,7 +15,7 @@ public class StorageDatabaseController {
     public StorageDatabaseController(ModernWorld plugin) {
         this.plugin = plugin;
         this.plugin.getLog().debug("Initializing StorageDatabase setup.");
-        final int idleTimeout = 5 * 60 * 100;
+        final int idleTimeout = 5 * 60 * 1000;
         this.manager = new StorageDatabaseManager(this.plugin, idleTimeout);
         this.chestController = new StorageDatabaseChestController(this.plugin);
         this.guiManager = new StorageGUIManager(this.plugin);
