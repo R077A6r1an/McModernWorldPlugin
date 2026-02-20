@@ -4,7 +4,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
+import org.bukkit.block.Chest;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -12,7 +14,10 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.BlockRedstoneEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 import org.r077a6r1an.modernWorld.ModernWorld;
+import net.kyori.adventure.text.TextComponent;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -21,12 +26,15 @@ public class StorageDatabaseChestController implements Listener {
 
     private final ModernWorld plugin;
     private final Set<Location> trackedRedstoneChests = new HashSet<>();
+    private StorageDatabaseManager manager = null;
 
     public StorageDatabaseChestController(ModernWorld plugin) {this.plugin = plugin;}
 
-    public void start() {
+    public void start(StorageDatabaseManager manager) {
         // Register events
         Bukkit.getPluginManager().registerEvents(this, plugin);
+
+        this.manager = manager;
 
         // Run transfer logic every minute
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 0L, 1200L);
@@ -76,7 +84,29 @@ public class StorageDatabaseChestController implements Listener {
 
     private void flushChest(Location location) {
         this.plugin.getLog().debug("Chest flushing registered.");
-        // TODO: implement
+
+        Block block = location.getBlock();
+        if (!(block.getState() instanceof Chest chest)) return;
+
+        String storageName;
+        if(chest.customName() instanceof TextComponent component) {
+            storageName = component.content();
+        }else return;
+
+        if (storageName.isEmpty()) return;
+
+        StorageDatabase storage = manager.getStorage(storageName);
+        if(storage == null) return;
+
+        Inventory inv = chest.getBlockInventory();
+
+        for(ItemStack stack : inv.getContents()) {
+            if (stack == null || stack.getType() == Material.AIR) continue;
+            storage.insert(stack);
+        }
+
+        inv.clear();
+        manager.saveStorage(storageName);
     }
 
     private void tick() {

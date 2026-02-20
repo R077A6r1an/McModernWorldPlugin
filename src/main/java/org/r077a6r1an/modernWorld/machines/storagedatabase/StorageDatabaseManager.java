@@ -1,0 +1,92 @@
+package org.r077a6r1an.modernWorld.machines.storagedatabase;
+
+import org.bukkit.Bukkit;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.r077a6r1an.modernWorld.ModernWorld;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+public class StorageDatabaseManager {
+    private final File storageFolder;
+    private final Map<String, StorageDatabase> cache = new ConcurrentHashMap<>();
+    private final Map<String, Long> lastAccess = new ConcurrentHashMap<>();
+
+    private final long idleTimeoutMs;
+
+    private final ModernWorld plugin;
+
+    public StorageDatabaseManager(ModernWorld plugin, long idleTimeoutMs) {
+        this.plugin = plugin;
+        this.storageFolder = new File(plugin.getDataFolder(), "storage");
+        if(!this.storageFolder.exists()) this.storageFolder.mkdirs();
+        this.idleTimeoutMs = idleTimeoutMs;
+
+        // Schedule evict task
+        Bukkit.getScheduler().runTaskTimer(plugin, this::evictIdleStorages, 1200, 1200);
+    }
+
+    public synchronized StorageDatabase getStorage(String name) {
+        StorageDatabase storage = cache.get(name);
+        if (storage == null) {
+            storage = loadFromFile(name);
+            cache.put(name, storage);
+        }
+        lastAccess.put(name, System.currentTimeMillis());
+        return storage;
+    }
+
+    public synchronized void saveStorage(String name) {
+        var storage = cache.get(name);
+        if (storage != null) {
+            saveToFile(name, storage);
+        }
+    }
+
+    public synchronized void saveAll() {
+        for (var entry : cache.entrySet()) {
+            saveToFile(entry.getKey(), entry.getValue());
+        }
+    }
+
+    public synchronized void unloadAll() {
+        saveAll();
+        cache.clear();
+        lastAccess.clear();
+    }
+
+    private StorageDatabase loadFromFile(String name) {
+        File file = new File(storageFolder, name + ".yml");
+        if (!file.exists()) {
+            return new StorageDatabase(name); // empty storage
+        }
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
+        return (StorageDatabase) config.get("storage");
+    }
+
+    private void saveToFile(String name, StorageDatabase storage) {
+        File file = new File(storageFolder, name + ".yml");
+        YamlConfiguration config = new YamlConfiguration();
+        config.set("storage", storage);
+        try {
+            config.save(file);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void evictIdleStorages() {
+        long now = System.currentTimeMillis();
+        for (String name : new HashSet<>(cache.keySet())) {
+            long last = lastAccess.getOrDefault(name, now);
+            if (now - last > idleTimeoutMs) {
+                saveStorage(name);
+                cache.remove(name);
+                lastAccess.remove(name);
+            }
+        }
+    }
+}
