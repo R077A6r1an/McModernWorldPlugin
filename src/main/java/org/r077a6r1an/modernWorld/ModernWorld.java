@@ -6,6 +6,7 @@ import org.r077a6r1an.modernWorld.machines.AutoPlanter;
 import org.r077a6r1an.modernWorld.machines.BreakerLaser;
 import org.r077a6r1an.modernWorld.machines.FurnaceUplift;
 import org.r077a6r1an.modernWorld.recipes.ConcreteRecipes;
+import org.r077a6r1an.modernWorld.recipes.NetherWartRecipes;
 
 public final class ModernWorld extends JavaPlugin {
 
@@ -13,8 +14,9 @@ public final class ModernWorld extends JavaPlugin {
     public void onEnable() {
         // Plugin startup logic
 
-        // Add concrete powder to concrete recipe
+        // Add recipes
         ConcreteRecipes.registerConcreteRecipes(this);
+        NetherWartRecipes.registerNetherWartRecipes(this);
 
         // Activate breaker laser
         new BreakerLaser(this);
