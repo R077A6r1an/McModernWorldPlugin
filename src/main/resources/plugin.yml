@@ -1,0 +1,4 @@
+name: ModernWorld
+version: '1.0-SNAPSHOT'
+main: org.r077a6r1an.modernWorld.ModernWorld
+api-version: '1.21'
