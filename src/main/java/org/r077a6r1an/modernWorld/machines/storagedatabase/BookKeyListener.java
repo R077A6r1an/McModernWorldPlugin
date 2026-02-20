@@ -14,10 +14,12 @@ import org.r077a6r1an.modernWorld.ModernWorld;
 public class BookKeyListener implements Listener {
     private final StorageDatabaseManager storageManager;
     private final ModernWorld plugin;
+    private final StorageDatabaseController controller;
 
-    BookKeyListener(StorageDatabaseManager storageManager, ModernWorld plugin) {
+    BookKeyListener(StorageDatabaseManager storageManager, ModernWorld plugin, StorageDatabaseController controller) {
         this.storageManager = storageManager;
         this.plugin = plugin;
+        this.controller = controller;
     }
 
     public void start() {
@@ -59,5 +61,9 @@ public class BookKeyListener implements Listener {
         // else, cancel event and print logger
         event.setCancelled(true);
         this.plugin.getLog().debug("Successfully authenticated to database: " + dbName);
+
+        // Now create the new inventory
+        StorageGUIManager guiManager = this.controller.getGUIManager();
+        guiManager.open(event.getPlayer(), dbName);
     }
 }

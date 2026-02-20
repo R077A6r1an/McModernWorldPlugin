@@ -24,6 +24,7 @@ public class PlayerInventoryListener implements Listener {
 
     @EventHandler
     public void onInventoryClose(InventoryCloseEvent event) {
-        // TODO
+        if(!(event.getPlayer() instanceof Player player)) return;
+        this.controller.getGUIManager().close(player);
     }
 }

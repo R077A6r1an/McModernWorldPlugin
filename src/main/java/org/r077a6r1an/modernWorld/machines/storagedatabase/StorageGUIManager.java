@@ -28,4 +28,17 @@ public class StorageGUIManager {
             }
         }
     }
+
+    void open(Player player, String dbName) {
+        this.plugin.getLog().debug("Opened database " + dbName + " for player " + player.getName());
+        var context = new ViewContext(this.manager, player, dbName);
+        this.views.put(player, context);
+        context.open();
+    }
+
+    void close(Player player) {
+        this.plugin.getLog().debug("Closing database for player " + player.getName());
+        if(!this.views.containsKey(player)) return;
+        this.views.remove(player);
+    }
 }

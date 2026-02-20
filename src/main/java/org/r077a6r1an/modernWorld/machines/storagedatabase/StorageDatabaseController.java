@@ -29,7 +29,8 @@ public class StorageDatabaseController {
         this.registerDatabases();
         this.plugin.getLog().debug("Start StorageDatabaseController...");
         this.chestController.start(this.manager);
-        new BookKeyListener(this.manager, this.plugin).start();
+        new BookKeyListener(this.manager, this.plugin, this).start();
+        new PlayerInventoryListener(this.plugin, this);
     }
 
     public void stop() {
@@ -46,5 +47,9 @@ public class StorageDatabaseController {
         for(var db: dbs) {
             this.manager.registerDatabase(db);
         }
+    }
+
+    StorageGUIManager getGUIManager() {
+        return this.guiManager;
     }
 }
