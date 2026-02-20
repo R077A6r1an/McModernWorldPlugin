@@ -30,7 +30,7 @@ public class StorageDatabaseController {
         this.plugin.getLog().debug("Start StorageDatabaseController...");
         this.chestController.start(this.manager);
         new BookKeyListener(this.manager, this.plugin, this).start();
-        new PlayerInventoryListener(this.plugin, this);
+        new PlayerInventoryListener(this.plugin, this).start();
     }
 
     public void stop() {
