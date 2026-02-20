@@ -4,7 +4,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public class Logger {
     private final JavaPlugin plugin;
-    private final LogLevel lvl;
+    private LogLevel lvl;
+
+    public void setLogLevel(LogLevel lvl) {
+        this.lvl = lvl;
+    }
 
     public Logger(JavaPlugin plugin, LogLevel lvl) {
         this.plugin = plugin;
