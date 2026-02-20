@@ -7,8 +7,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class StorageGUIManager {
-    private Map<Player, ViewContext> views = new HashMap<>();
-    private StorageDatabaseManager manager;
+    private final Map<Player, ViewContext> views = new HashMap<>();
+    private StorageDatabaseManager manager = null;
     private final ModernWorld plugin;
 
     StorageGUIManager(ModernWorld plugin) {
@@ -34,11 +34,13 @@ public class StorageGUIManager {
         var context = new ViewContext(this.manager, player, dbName);
         this.views.put(player, context);
         context.open();
+        this.plugin.getLog().debug("Currently " + this.views.size() + " viewers are registered.");
     }
 
     void close(Player player) {
         this.plugin.getLog().debug("Closing database for player " + player.getName());
         if(!this.views.containsKey(player)) return;
         this.views.remove(player);
+        this.plugin.getLog().debug("Currently " + this.views.size() + " viewers are registered.");
     }
 }

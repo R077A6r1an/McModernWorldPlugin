@@ -125,11 +125,17 @@ public class FurnaceUplift implements Listener {
             cursor.add(0, -1, 0);
         }
 
+        // then at least one lightning rod
+        boolean first = true;
+
         while (true) {
             Block b = cursor.getBlock();
-            if (isChest(b.getType())) {
+            if (!first && isChest(b.getType())) {
                 return (Chest) b.getState();
             }
+
+            first = false;
+
             if (isLightningRod(b.getType())) {
                 cursor.add(0, -1, 0);
                 continue;
@@ -150,13 +156,18 @@ public class FurnaceUplift implements Listener {
             cursor.add(0, +1, 0);
         }
 
+        boolean first = true;
+
         while (true) {
             Block b = cursor.getBlock();
-            if (isChest(b.getType())) return (Chest) b.getState();
+            if (!first && isChest(b.getType())) return (Chest) b.getState();
+
             if (isLightningRod(b.getType())) {
+                first = false;
                 cursor.add(0, +1, 0);
                 continue;
             }
+
             return null;
         }
     }
