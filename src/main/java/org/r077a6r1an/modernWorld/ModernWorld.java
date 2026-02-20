@@ -2,10 +2,12 @@ package org.r077a6r1an.modernWorld;
 
 import org.bukkit.block.Furnace;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.configuration.serialization.ConfigurationSerialization;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.r077a6r1an.modernWorld.machines.AutoPlanter;
 import org.r077a6r1an.modernWorld.machines.BreakerLaser;
 import org.r077a6r1an.modernWorld.machines.FurnaceUplift;
+import org.r077a6r1an.modernWorld.machines.storagedatabase.StorageDatabase;
 import org.r077a6r1an.modernWorld.recipes.ConcreteRecipes;
 import org.r077a6r1an.modernWorld.recipes.NetherWartRecipes;
 import org.r077a6r1an.modernWorld.util.Logger;
@@ -37,6 +39,7 @@ public final class ModernWorld extends JavaPlugin {
     public void onEnable() {
         // Plugin startup logic
         this.getLog().info("Initializing ModernWorld.");
+        ConfigurationSerialization.registerClass(StorageDatabase.class, "StorageDatabase");
         this.saveResource("config.yml", false);
         this.initLogger();
 
