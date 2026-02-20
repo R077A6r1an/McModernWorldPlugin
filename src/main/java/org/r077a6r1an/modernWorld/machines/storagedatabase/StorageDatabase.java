@@ -16,9 +16,15 @@ public class StorageDatabase implements ConfigurationSerializable {
     private final String name;
     private String key;
 
+    private StorageDatabaseManager manager = null;
+
     public StorageDatabase(String name) {
         this.name = name;
         this.key = "password";
+    }
+
+    public void setManager(StorageDatabaseManager manager) {
+        this.manager = manager;
     }
 
     public void setKey(String key) {
@@ -43,6 +49,8 @@ public class StorageDatabase implements ConfigurationSerializable {
         }else{
             this.items.put(key, amount);
         }
+
+        this.hookUpdate();
     }
 
     public synchronized  int remove(ItemStack stack) {
@@ -57,14 +65,20 @@ public class StorageDatabase implements ConfigurationSerializable {
         int curr = this.items.get(key);
         int out = curr - amount;
 
+        int res;
+
         if(out <= 0) {
             this.items.remove(key);
-            return amount + out;
+            res = amount + out;
+        }else {
+            // else lower the items amount
+            this.items.compute(key, (k, currx) -> currx - amount);
+            res = amount;
         }
 
-        // else lower the items amount
-        this.items.compute(key, (k, currx) -> currx - amount);
-        return amount;
+        this.hookUpdate();
+
+        return res;
     }
 
     @Override
@@ -150,5 +164,10 @@ public class StorageDatabase implements ConfigurationSerializable {
         var list = items.subList(itemBegin, itemEnd);
 
         return new Pair<>(list, nextPage);
+    }
+
+    private void hookUpdate() {
+        String name = this.name;
+        this.manager.hookUpdate(name);
     }
 }

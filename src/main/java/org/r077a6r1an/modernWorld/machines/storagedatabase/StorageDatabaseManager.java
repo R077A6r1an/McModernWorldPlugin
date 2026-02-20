@@ -50,6 +50,7 @@ public class StorageDatabaseManager {
             storage = loadFromFile(name);
             cache.put(name, storage);
         }
+
         lastAccess.put(name, System.currentTimeMillis());
         return storage;
     }
@@ -75,17 +76,25 @@ public class StorageDatabaseManager {
 
     private StorageDatabase loadFromFile(String name) {
         File file = new File(storageFolder, name + ".yml");
+        StorageDatabase db;
+
         if (!file.exists()) {
-            return new StorageDatabase(name); // empty storage
+            db = new StorageDatabase(name); // empty storage
+        }else {
+            YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
+            db = (StorageDatabase) config.get("storage");
+            if(db == null) return null;
         }
-        YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
-        return (StorageDatabase) config.get("storage");
+
+        db.setManager(this);
+        return db;
     }
 
     private void saveToFile(String name, StorageDatabase storage) {
         File file = new File(storageFolder, name + ".yml");
         YamlConfiguration config = new YamlConfiguration();
         config.set("storage", storage);
+
         try {
             config.save(file);
         } catch (IOException e) {
@@ -95,6 +104,7 @@ public class StorageDatabaseManager {
 
     private void evictIdleStorages() {
         long now = System.currentTimeMillis();
+
         for (String name : new HashSet<>(cache.keySet())) {
             long last = lastAccess.getOrDefault(name, now);
             if (now - last > idleTimeoutMs) {
@@ -103,5 +113,10 @@ public class StorageDatabaseManager {
                 lastAccess.remove(name);
             }
         }
+    }
+
+    public void hookUpdate(String dbName) {
+        this.plugin.getLog().debug("Database `" + dbName + "` registered changes.");
+        // TODO
     }
 }
