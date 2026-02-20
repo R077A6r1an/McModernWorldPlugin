@@ -1,6 +1,10 @@
 package org.r077a6r1an.modernWorld.machines.storagedatabase;
 
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.r077a6r1an.modernWorld.ModernWorld;
+
+import java.io.File;
+import java.util.List;
 
 public class StorageDatabaseController {
     private final ModernWorld plugin;
@@ -16,6 +20,7 @@ public class StorageDatabaseController {
     }
 
     public void start() {
+        this.registerDatabases();
         this.plugin.getLog().debug("Start StorageDatabaseController...");
         this.chestController.start(this.manager);
     }
@@ -23,5 +28,16 @@ public class StorageDatabaseController {
     public void stop() {
         this.plugin.getLog().debug("Stop StorageDatabaseController...");
         this.manager.unloadAll();
+    }
+
+    private void registerDatabases() {
+        this.plugin.saveResource("db.yml", false);
+        File f = new File(this.plugin.getDataFolder(), "db.yml");
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(f);
+        List<String> dbs = config.getStringList("databases");
+
+        for(var db: dbs) {
+            this.manager.registerDatabase(db);
+        }
     }
 }
