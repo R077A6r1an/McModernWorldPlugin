@@ -31,6 +31,10 @@ public class StorageDatabaseManager {
         Bukkit.getScheduler().runTaskTimer(plugin, this::evictIdleStorages, 1200, 1200);
     }
 
+    ModernWorld getPlugin() {
+        return this.plugin;
+    }
+
     void setGuiManager(StorageGUIManager guiManager) {
         this.guiManager = guiManager;
     }

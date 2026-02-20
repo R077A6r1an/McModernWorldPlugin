@@ -27,6 +27,8 @@ public class ViewContext {
     public static final int INVENTORY_SIZE = 6 * 9;
     public static final int FIRST_ROW_FILTERS = PAGE_SIZE + 9;
     public static final int SECOND_ROW_FILTERS = PAGE_SIZE + 18;
+    public static final int PREVIOUS_PAGE_POSITION = SECOND_ROW_FILTERS + 7;
+    public static final int NEXT_PAGE_POSITION = SECOND_ROW_FILTERS + 8;
 
     ViewContext(StorageDatabaseManager manager, Player player, String dbName) {
         this.dbManager = manager;
@@ -105,8 +107,8 @@ public class ViewContext {
         }
 
         // Put back and forward items
-        this.inventory.setItem(SECOND_ROW_FILTERS + 7, this.makeBackItem());
-        this.inventory.setItem(SECOND_ROW_FILTERS + 8, this.makeAdvanceItem());
+        this.inventory.setItem(PREVIOUS_PAGE_POSITION, this.makeBackItem());
+        this.inventory.setItem(NEXT_PAGE_POSITION, this.makeAdvanceItem());
     }
 
     private ItemStack makeBackItem() {
@@ -149,15 +151,41 @@ public class ViewContext {
                 }
             }
 
+            if(applied != null && applied.category != null)
+                this.dbManager.getPlugin().getLog().debug("Applied filter " + applied.category.name());
+
             // if filter found, then apply it!
             if(applied != null) {
                 this.setView(applied);
-                return;
             }else{
                 // else check if next or previous page
-                // TODO
+                if(slot == PREVIOUS_PAGE_POSITION) {
+                    this.stepBackPage();
+                }else if(slot == NEXT_PAGE_POSITION) {
+                    this.advancePage();
+                }
             }
+
+            return;
         }
+
+        // Else transfer items
+        ItemStack items = event.getCurrentItem();
+        if(items == null || items.getType() == Material.AIR) return;
+        StorageDatabase db = this.dbManager.getStorage(this.dbName);
+        int amount = db.remove(items);
+
+        if(amount == 0) return;
+        ItemStack stack = items.clone();
+        stack.setAmount(amount);
+
+        var notFit = player.getInventory().addItem(stack);
+
+        // return all items didn't fit
+        for(var stacks: notFit.values()) {
+            db.insert(stacks);
+        }
+        // ready
     }
 
     public enum Filter {
