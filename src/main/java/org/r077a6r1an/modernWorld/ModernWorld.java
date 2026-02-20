@@ -8,6 +8,7 @@ import org.r077a6r1an.modernWorld.machines.AutoPlanter;
 import org.r077a6r1an.modernWorld.machines.BreakerLaser;
 import org.r077a6r1an.modernWorld.machines.FurnaceUplift;
 import org.r077a6r1an.modernWorld.machines.storagedatabase.StorageDatabase;
+import org.r077a6r1an.modernWorld.machines.storagedatabase.StorageDatabaseController;
 import org.r077a6r1an.modernWorld.recipes.ConcreteRecipes;
 import org.r077a6r1an.modernWorld.recipes.NetherWartRecipes;
 import org.r077a6r1an.modernWorld.util.Logger;
@@ -17,6 +18,8 @@ import java.io.File;
 public final class ModernWorld extends JavaPlugin {
 
     private final Logger logger = new Logger(this, Logger.LogLevel.DEBUG);
+
+    private StorageDatabaseController storageDatabase;
 
     public Logger getLog() {
         return this.logger;
@@ -56,13 +59,15 @@ public final class ModernWorld extends JavaPlugin {
         // Activate Auto planter
         new AutoPlanter(this);
 
+        // Activate storage database
+        this.storageDatabase = new StorageDatabaseController(this);
+        this.storageDatabase.start();
     }
 
     @Override
     public void onDisable() {
         // Plugin shutdown logic
         this.getLog().info("Deinitializing ModernWorld.");
+        this.storageDatabase.stop();
     }
-
-
 }

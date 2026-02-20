@@ -14,6 +14,7 @@ public class StorageDatabaseManager {
     private final File storageFolder;
     private final Map<String, StorageDatabase> cache = new ConcurrentHashMap<>();
     private final Map<String, Long> lastAccess = new ConcurrentHashMap<>();
+    private final HashSet<String> databases = new HashSet<>();
 
     private final long idleTimeoutMs;
 
@@ -29,9 +30,19 @@ public class StorageDatabaseManager {
         Bukkit.getScheduler().runTaskTimer(plugin, this::evictIdleStorages, 1200, 1200);
     }
 
+    public void registerDatabase(String name) {
+        this.databases.add(name);
+    }
+
+    public HashSet<String> getDatabases() {
+        return this.databases;
+    }
+
     public synchronized StorageDatabase getStorage(String name) {
         StorageDatabase storage = cache.get(name);
         if (storage == null) {
+            // If no such database, return
+            if(!this.databases.contains(name)) return null;
             storage = loadFromFile(name);
             cache.put(name, storage);
         }
