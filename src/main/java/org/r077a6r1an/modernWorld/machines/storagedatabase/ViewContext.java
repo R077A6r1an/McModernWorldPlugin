@@ -1,5 +1,6 @@
 package org.r077a6r1an.modernWorld.machines.storagedatabase;
 
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.CreativeCategory;
 import org.bukkit.inventory.Inventory;
@@ -17,8 +18,8 @@ public class ViewContext {
 
     private Filter filter;
 
-    // TODO set page size
-    public static final int PAGE_SIZE = 1;
+    // Page size of 3 rows
+    public static final int PAGE_SIZE = 3 * 9;
 
     ViewContext(StorageDatabaseManager manager, Player player, String dbName) {
         this.dbManager = manager;
@@ -34,6 +35,20 @@ public class ViewContext {
         this.filter = filter;
         this.page = 0;
         this.updateView();
+    }
+
+    public void advancePage() {
+        if(this.hasNextPage) {
+            this.page++;
+            this.updateView();
+        }
+    }
+
+    public void stepBackPage() {
+        if(this.page > 0) {
+            this.page--;
+            this.updateView();
+        }
     }
 
     void updateView() {
@@ -52,27 +67,39 @@ public class ViewContext {
     }
 
     public enum Filter {
-        ALL,
-        BREWING(CreativeCategory.BREWING),
-        BUILDING_BLOCKS(CreativeCategory.BUILDING_BLOCKS),
-        COMBAT(CreativeCategory.COMBAT),
-        FOOD(CreativeCategory.FOOD),
-        DECORATIONS(CreativeCategory.DECORATIONS),
-        MISC(CreativeCategory.MISC),
-        REDSTONE(CreativeCategory.REDSTONE),
-        TOOLS(CreativeCategory.TOOLS),
-        TRANSPORTATION(CreativeCategory.TRANSPORTATION)
+        ALL(Material.BOOKSHELF),
+        BREWING(CreativeCategory.BREWING, Material.GLASS_BOTTLE),
+        BUILDING_BLOCKS(CreativeCategory.BUILDING_BLOCKS, Material.BRICKS),
+        COMBAT(CreativeCategory.COMBAT, Material.NETHERITE_SWORD),
+        FOOD(CreativeCategory.FOOD, Material.GOLDEN_APPLE),
+        DECORATIONS(CreativeCategory.DECORATIONS, Material.COBBLESTONE_WALL),
+        MISC(CreativeCategory.MISC, Material.MUSIC_DISC_CAT),
+        REDSTONE(CreativeCategory.REDSTONE, Material.REDSTONE),
+        TOOLS(CreativeCategory.TOOLS, Material.DIAMOND_PICKAXE),
+        TRANSPORTATION(CreativeCategory.TRANSPORTATION, Material.MINECART)
         ;
 
-        Filter() {
-            this.category = null;
+        public static Filter fromMaterial(Material material) {
+            for(var v: Filter.values()) {
+                if(v.material.equals(material)) return v;
+            }
+
+            // else no such option
+            return null;
         }
 
-        Filter(CreativeCategory category) {
+        Filter(Material material) {
+            this.category = null;
+            this.material = material;
+        }
+
+        Filter(CreativeCategory category, Material material) {
             this.category = category;
+            this.material = material;
         }
 
         public final CreativeCategory category;
+        public final Material material;
 
         public Predicate<ItemStack> getPredicate() {
             if(this == ALL) {
