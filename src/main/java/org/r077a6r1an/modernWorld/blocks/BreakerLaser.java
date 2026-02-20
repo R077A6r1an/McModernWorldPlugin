@@ -30,7 +30,7 @@ public class BreakerLaser implements Listener {
         Block leverBlock = block.getRelative(((Directional)block.getBlockData()).getFacing());
         if(leverBlock.getType() == Material.LEVER) {
             // check for powered
-            if(((Powerable)leverBlock).isPowered()) {
+            if(((Powerable)leverBlock.getBlockData()).isPowered()) {
                 hasLever = true;
             }
         }
