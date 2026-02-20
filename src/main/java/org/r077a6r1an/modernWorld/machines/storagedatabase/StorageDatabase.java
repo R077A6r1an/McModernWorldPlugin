@@ -161,7 +161,7 @@ public class StorageDatabase implements ConfigurationSerializable {
 
         // Construct the final list
         int toIndex = Math.min(items.size(), itemEnd);
-        var list = items.subList(itemBegin, itemEnd);
+        var list = items.subList(itemBegin, toIndex);
 
         return new Pair<>(list, nextPage);
     }
