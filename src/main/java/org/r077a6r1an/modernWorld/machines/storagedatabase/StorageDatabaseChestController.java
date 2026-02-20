@@ -12,17 +12,17 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.BlockRedstoneEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
-import org.bukkit.plugin.Plugin;
+import org.r077a6r1an.modernWorld.ModernWorld;
 
 import java.util.HashSet;
 import java.util.Set;
 
 public class StorageDatabaseChestController implements Listener {
 
-    private final Plugin plugin;
+    private final ModernWorld plugin;
     private final Set<Location> trackedRedstoneChests = new HashSet<>();
 
-    public StorageDatabaseChestController(Plugin plugin) {this.plugin = plugin;}
+    public StorageDatabaseChestController(ModernWorld plugin) {this.plugin = plugin;}
 
     public void start() {
         // Register events
@@ -31,12 +31,13 @@ public class StorageDatabaseChestController implements Listener {
         // Run transfer logic every minute
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 0L, 1200L);
 
-        plugin.getLogger().info("StorageDatabaseChestController initialized.");
+        plugin.getLog().info("StorageDatabaseChestController initialized.");
     }
 
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent event) {
         if(event.getBlockPlaced().getType() == Material.TRAPPED_CHEST) {
+            plugin.getLog().debug("Trapped chest placed.");
             trackedRedstoneChests.add(event.getBlockPlaced().getLocation());
         }
     }
@@ -44,6 +45,7 @@ public class StorageDatabaseChestController implements Listener {
     @EventHandler
     public void onBlockBreak(BlockBreakEvent event) {
         if(event.getBlock().getType() == Material.TRAPPED_CHEST) {
+            plugin.getLog().debug("Trapped chest broken.");
             trackedRedstoneChests.remove(event.getBlock().getLocation());
         }
     }
@@ -54,6 +56,7 @@ public class StorageDatabaseChestController implements Listener {
         Bukkit.getScheduler().runTask(plugin, () -> {
             for (BlockState state : chunk.getTileEntities()) {
                 if(state.getBlock().getType() == Material.TRAPPED_CHEST) {
+                    plugin.getLog().debug("Trapped chest loaded.");
                     trackedRedstoneChests.add(state.getLocation());
                 }
             }
@@ -63,7 +66,7 @@ public class StorageDatabaseChestController implements Listener {
     @EventHandler
     public void onChunkUnload(ChunkUnloadEvent event) {
         Chunk chunk = event.getChunk();
-        trackedRedstoneChests.removeIf(loc -> loc.getChunk().equals(chunk));
+        trackedRedstoneChests.removeIf(loc -> this.plugin.getLog().debug_if("Trapped chest unloaded.", loc.getChunk().equals(chunk)));
     }
 
     @EventHandler
@@ -72,6 +75,7 @@ public class StorageDatabaseChestController implements Listener {
     }
 
     private void flushChest(Location location) {
+        this.plugin.getLog().debug("Chest flushing registered.");
         // TODO: implement
     }
 

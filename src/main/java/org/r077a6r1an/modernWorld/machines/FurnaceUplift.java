@@ -16,17 +16,17 @@ import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.Plugin;
+import org.r077a6r1an.modernWorld.ModernWorld;
 
 import java.util.HashSet;
 import java.util.Set;
 
 public class FurnaceUplift implements Listener {
 
-    private final Plugin plugin;
+    private final ModernWorld plugin;
     private final Set<Location> trackedFurnaces = new HashSet<>();
 
-    public FurnaceUplift(Plugin plugin) {
+    public FurnaceUplift(ModernWorld plugin) {
         this.plugin = plugin;
     }
 

@@ -8,13 +8,13 @@ import org.bukkit.block.data.Powerable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockRedstoneEvent;
-import org.bukkit.plugin.java.JavaPlugin;
+import org.r077a6r1an.modernWorld.ModernWorld;
 
 public class BreakerLaser implements Listener {
 
-    public BreakerLaser(JavaPlugin plugin) {
+    public BreakerLaser(ModernWorld plugin) {
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
-        plugin.getLogger().info("Breaker Laser armed.");
+        plugin.getLog().info("Breaker Laser armed.");
     }
 
     @EventHandler

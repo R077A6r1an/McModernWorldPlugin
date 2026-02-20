@@ -6,15 +6,15 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Directional;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.block.BlockRedstoneEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.event.Listener;
 import org.bukkit.block.data.Ageable;
+import org.r077a6r1an.modernWorld.ModernWorld;
 
 public class AutoPlanter implements Listener {
 
-    public AutoPlanter(JavaPlugin plugin) {
+    public AutoPlanter(ModernWorld plugin) {
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
-        plugin.getLogger().info("AutoPlanter armed.");
+        plugin.getLog().info("AutoPlanter armed.");
     }
 
     @EventHandler
