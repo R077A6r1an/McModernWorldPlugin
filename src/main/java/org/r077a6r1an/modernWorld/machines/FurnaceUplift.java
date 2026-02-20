@@ -1,0 +1,153 @@
+package org.r077a6r1an.modernWorld.machines;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
+import org.bukkit.block.Chest;
+import org.bukkit.block.Furnace;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.ChunkUnloadEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
+
+import java.util.HashSet;
+import java.util.Set;
+
+public class FurnaceUplift implements Listener {
+
+    private final Plugin plugin;
+    private final Set<Location> trackedFurnaces = new HashSet<>();
+
+    public FurnaceUplift(Plugin plugin) {
+        this.plugin = plugin;
+    }
+
+    public void start() {
+        // Register events
+        Bukkit.getPluginManager().registerEvents(this, plugin);
+
+        // Run transfer logic every second
+        Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 0L, 20L);
+    }
+
+    @EventHandler
+    public void onBlockPlace(BlockPlaceEvent event) {
+        if (event.getBlockPlaced().getState() instanceof Furnace) {
+            trackedFurnaces.add(event.getBlockPlaced().getLocation());
+        }
+    }
+
+    @EventHandler
+    public void onBlockBreak(BlockBreakEvent event) {
+        if (event.getBlock().getState() instanceof Furnace) {
+            trackedFurnaces.remove(event.getBlock().getLocation());
+        }
+    }
+
+    @EventHandler
+    public void onChunkLoad(ChunkLoadEvent event) {
+        Chunk chunk = event.getChunk();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            for (BlockState state : chunk.getTileEntities()) {
+                if (state instanceof Furnace) {
+                    trackedFurnaces.add(state.getLocation());
+                }
+            }
+        });
+    }
+
+
+    @EventHandler
+    public void onChunkUnload(ChunkUnloadEvent event) {
+        Chunk chunk = event.getChunk();
+        trackedFurnaces.removeIf(loc -> loc.getChunk().equals(chunk));
+    }
+
+
+    private void tick() {
+        for (Location loc : trackedFurnaces) {
+            Block block = loc.getBlock();
+            if (!(block.getState() instanceof Furnace furnace)) continue;
+
+            if (furnace.getBurnTime() <= 0) continue;
+
+            Chest chestBelow = findChestBelowPipeline(loc);
+
+            Chest chestAbove = findChestAbovePipeline(loc);
+
+            if (chestBelow == null || chestAbove == null) {
+                continue;
+            }
+
+            moveItems(chestBelow.getInventory(), chestAbove.getInventory());
+
+            // Optional: consume burn time manually
+            furnace.setBurnTime((short) (furnace.getBurnTime() - 1));
+            furnace.update();
+        }
+    }
+
+    /**
+     * Walk downward from furnace until chest or non-copper block.
+     */
+    private Chest findChestBelowPipeline(Location furnaceLoc) {
+        Location cursor = furnaceLoc.clone().add(0, -1, 0);
+        while (true) {
+            Block b = cursor.getBlock();
+            if (b.getType() == Material.CHEST) {
+                return (Chest) b.getState();
+            }
+            if (b.getType() == Material.LIGHTNING_ROD) {
+                cursor.add(0, -1, 0);
+                continue;
+            }
+
+            return null;
+        }
+    }
+
+    /**
+     * Walk upward from furnace until chest or non-copper block.
+     */
+    private Chest findChestAbovePipeline(Location furnaceLoc) {
+        Location cursor = furnaceLoc.clone().add(0, +1, 0);
+        while (true) {
+            Block b = cursor.getBlock();
+            if (b.getType() == Material.CHEST) return (Chest) b.getState();
+            if (b.getType() == Material.COPPER_BLOCK || b.getType() == Material.LIGHTNING_ROD) {
+                cursor.add(0, +1, 0);
+                continue;
+            }
+            return null;
+        }
+    }
+
+    private void moveItems(Inventory from, Inventory to) {
+        int moved = 0;
+        for (int i = 0; i < from.getSize(); i++) {
+            ItemStack stack = from.getItem(i);
+            if (stack == null) continue;
+
+            int transfer = Math.min(stack.getAmount(), 8 - moved);
+            ItemStack toMove = stack.clone();
+            toMove.setAmount(transfer);
+
+            var leftovers = to.addItem(toMove);
+            if (leftovers.isEmpty()) {
+                stack.setAmount(stack.getAmount() - transfer);
+                moved += transfer;
+            }
+
+            if (moved >= 8) break;
+        }
+    }
+}
+

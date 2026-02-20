@@ -1,4 +1,4 @@
-package org.r077a6r1an.modernWorld.blocks;
+package org.r077a6r1an.modernWorld.machines;
 
 import org.bukkit.Material;
 import org.bukkit.block.Block;
