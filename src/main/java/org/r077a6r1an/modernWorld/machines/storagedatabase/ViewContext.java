@@ -1,6 +1,7 @@
 package org.r077a6r1an.modernWorld.machines.storagedatabase;
 
 import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.CreativeCategory;
@@ -18,15 +19,25 @@ public class ViewContext {
     private final String dbName;
     private boolean hasNextPage = false;
 
-    private Filter filter;
+    private Filter filter = Filter.ALL;
 
     // Page size of 3 rows
     public static final int PAGE_SIZE = 3 * 9;
+    public static final int INVENTORY_SIZE = 6 * 9;
 
     ViewContext(StorageDatabaseManager manager, Player player, String dbName) {
         this.dbManager = manager;
         this.player = player;
         this.dbName = dbName;
+    }
+
+    public void open() {
+        this.inventory = Bukkit.createInventory(null,
+                INVENTORY_SIZE,
+                Component.text("storage-db://" + this.dbName));
+
+        this.updateView();
+        this.player.openInventory(this.inventory);
     }
 
     public String getDbName() {
