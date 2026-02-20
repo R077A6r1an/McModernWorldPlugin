@@ -119,6 +119,12 @@ public class FurnaceUplift implements Listener {
      */
     private Chest findChestBelowPipeline(Location furnaceLoc) {
         Location cursor = furnaceLoc.clone().add(0, -1, 0);
+
+        // one hopper tolerance
+        if(cursor.getBlock().getType() == Material.HOPPER) {
+            cursor.add(0, -1, 0);
+        }
+
         while (true) {
             Block b = cursor.getBlock();
             if (isChest(b.getType())) {
@@ -138,6 +144,12 @@ public class FurnaceUplift implements Listener {
      */
     private Chest findChestAbovePipeline(Location furnaceLoc) {
         Location cursor = furnaceLoc.clone().add(0, +1, 0);
+
+        // one hopper tolerance
+        if(cursor.getBlock().getType() == Material.HOPPER) {
+            cursor.add(0, +1, 0);
+        }
+
         while (true) {
             Block b = cursor.getBlock();
             if (isChest(b.getType())) return (Chest) b.getState();
