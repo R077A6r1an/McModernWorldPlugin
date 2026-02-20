@@ -3,11 +3,13 @@ package org.r077a6r1an.modernWorld.machines.storagedatabase;
 import org.bukkit.configuration.serialization.ConfigurationSerializable;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NonNull;
+import org.r077a6r1an.modernWorld.util.Pair;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 public class StorageDatabase implements ConfigurationSerializable {
     private final HashMap<ItemStack, Integer> items = new HashMap<>();
@@ -41,6 +43,10 @@ public class StorageDatabase implements ConfigurationSerializable {
         }else{
             this.items.put(key, amount);
         }
+    }
+
+    public synchronized  int remove(ItemStack stack) {
+        return this.remove(stack, stack.getAmount());
     }
 
     public synchronized int remove(ItemStack stack, int amount) {
@@ -98,4 +104,51 @@ public class StorageDatabase implements ConfigurationSerializable {
         return storage;
     }
 
+    // inventory building
+    public List<ItemStack> buildAll(Predicate<ItemStack> p) {
+        List<ItemStack> itemStacks = new ArrayList<>();
+        for(var item: this.items.entrySet()) {
+            if(!p.test(item.getKey())) continue;
+
+            // else put items into the item stacks
+            int count = item.getValue();
+            final int max = item.getKey().getMaxStackSize();
+            while(count > 0) {
+                final int next = Math.min(count, max);
+                count -= next;
+                ItemStack stack = item.getKey().clone();
+                stack.setAmount(next);
+                itemStacks.add(stack);
+            }
+        }
+
+        return itemStacks;
+    }
+
+    /**
+     * Returns the item stacks of the current page.
+     *
+     * @param page The page number to construct
+     * @param pageSize The count of items a page has
+     * @param p The predicate which pages to show
+     * @return A pair of item stacks * if there is a next page, if no such page returns empty stack list
+     */
+    public Pair<List<ItemStack>, Boolean> getPage(int page, int pageSize, Predicate<ItemStack> p) {
+        var items = this.buildAll(p);
+
+        final int itemBegin = page * pageSize;
+        final int itemEnd = (page+1) * pageSize;
+
+        // check if count of items is greater page * pageSize
+        if(items.size() <= itemBegin) return new Pair<>(new ArrayList<>(), false);
+
+        // check if count of items is greater (page+1) * pageSize
+        final boolean nextPage = items.size() > itemEnd;
+
+        // Construct the final list
+        int toIndex = Math.min(items.size(), itemEnd);
+        var list = items.subList(itemBegin, itemEnd);
+
+        return new Pair<>(list, nextPage);
+    }
 }
