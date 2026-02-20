@@ -104,7 +104,7 @@ public class FurnaceUplift implements Listener {
         };
     }
 
-    private boolean isChest(Material material) {
+    public static boolean isChest(Material material) {
         return switch (material) {
             case Material.CHEST, Material.COPPER_CHEST, Material.TRAPPED_CHEST, Material.WAXED_COPPER_CHEST,
                  Material.EXPOSED_COPPER_CHEST, Material.OXIDIZED_COPPER_CHEST, Material.WAXED_EXPOSED_COPPER_CHEST,
