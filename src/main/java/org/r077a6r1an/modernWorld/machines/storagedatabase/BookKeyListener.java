@@ -15,7 +15,7 @@ public class BookKeyListener implements Listener {
     private final StorageDatabaseManager storageManager;
     private final ModernWorld plugin;
 
-    public BookKeyListener(StorageDatabaseManager storageManager, ModernWorld plugin) {
+    BookKeyListener(StorageDatabaseManager storageManager, ModernWorld plugin) {
         this.storageManager = storageManager;
         this.plugin = plugin;
     }

@@ -28,7 +28,7 @@ public class StorageDatabaseChestController implements Listener {
     private final Set<Location> trackedRedstoneChests = new HashSet<>();
     private StorageDatabaseManager manager = null;
 
-    public StorageDatabaseChestController(ModernWorld plugin) {this.plugin = plugin;}
+    StorageDatabaseChestController(ModernWorld plugin) {this.plugin = plugin;}
 
     public void start(StorageDatabaseManager manager) {
         // Register events

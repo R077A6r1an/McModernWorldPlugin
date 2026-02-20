@@ -15,12 +15,13 @@ public class StorageDatabaseManager {
     private final Map<String, StorageDatabase> cache = new ConcurrentHashMap<>();
     private final Map<String, Long> lastAccess = new ConcurrentHashMap<>();
     private final HashSet<String> databases = new HashSet<>();
+    private StorageGUIManager guiManager;
 
     private final long idleTimeoutMs;
 
     private final ModernWorld plugin;
 
-    public StorageDatabaseManager(ModernWorld plugin, long idleTimeoutMs) {
+    StorageDatabaseManager(ModernWorld plugin, long idleTimeoutMs) {
         this.plugin = plugin;
         this.storageFolder = new File(plugin.getDataFolder(), "storage");
         if(!this.storageFolder.exists()) this.storageFolder.mkdirs();
@@ -28,6 +29,10 @@ public class StorageDatabaseManager {
 
         // Schedule evict task
         Bukkit.getScheduler().runTaskTimer(plugin, this::evictIdleStorages, 1200, 1200);
+    }
+
+    void setGuiManager(StorageGUIManager guiManager) {
+        this.guiManager = guiManager;
     }
 
     public void registerDatabase(String name) {
@@ -115,8 +120,8 @@ public class StorageDatabaseManager {
         }
     }
 
-    public void hookUpdate(String dbName) {
+    void hookUpdate(String dbName) {
         this.plugin.getLog().debug("Database `" + dbName + "` registered changes.");
-        // TODO
+        this.guiManager.hookUpdate(dbName);
     }
 }

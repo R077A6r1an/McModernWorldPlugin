@@ -9,6 +9,7 @@ import java.util.List;
 public class StorageDatabaseController {
     private final ModernWorld plugin;
     private final StorageDatabaseManager manager;
+    private final StorageGUIManager guiManager;
     private final StorageDatabaseChestController chestController;
 
     public StorageDatabaseController(ModernWorld plugin) {
@@ -17,6 +18,11 @@ public class StorageDatabaseController {
         final int idleTimeout = 5 * 60 * 100;
         this.manager = new StorageDatabaseManager(this.plugin, idleTimeout);
         this.chestController = new StorageDatabaseChestController(this.plugin);
+        this.guiManager = new StorageGUIManager(this.plugin);
+
+        // manager handshake
+        this.manager.setGuiManager(this.guiManager);
+        this.guiManager.setManager(this.manager);
     }
 
     public void start() {
