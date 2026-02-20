@@ -1,5 +1,6 @@
 package org.r077a6r1an.modernWorld.machines.storagedatabase;
 
+import net.kyori.adventure.text.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -24,7 +25,11 @@ public class PlayerInventoryListener implements Listener {
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) return;
-        // TODO
+        if(!(event.getView().title() instanceof TextComponent component)) return;
+        if(!component.content().startsWith("storage-db://")) return;
+
+        // Next hook in StorageGUIManager
+        this.controller.getGUIManager().hookInventoryClick(event, player);
     }
 
     @EventHandler

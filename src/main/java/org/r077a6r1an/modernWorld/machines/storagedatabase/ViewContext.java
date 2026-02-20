@@ -4,6 +4,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.CreativeCategory;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -24,6 +25,8 @@ public class ViewContext {
     // Page size of 3 rows
     public static final int PAGE_SIZE = 3 * 9;
     public static final int INVENTORY_SIZE = 6 * 9;
+    public static final int FIRST_ROW_FILTERS = PAGE_SIZE + 9;
+    public static final int SECOND_ROW_FILTERS = PAGE_SIZE + 18;
 
     ViewContext(StorageDatabaseManager manager, Player player, String dbName) {
         this.dbManager = manager;
@@ -88,15 +91,8 @@ public class ViewContext {
         // part the filter enums in two arrays
         Filter[] filters = Filter.values();
 
-        final int FIRST_ROW_FILTERS = PAGE_SIZE + 9;
-        final int SECOND_ROW_FILTERS = PAGE_SIZE + 18;
-
-        for(int i = 0; i < 5; i++) {
-            this.inventory.setItem(FIRST_ROW_FILTERS + i, filters[i].buildDisplayItem());
-        }
-
-        for(int i = 0; i < 5; i++) {
-            this.inventory.setItem(SECOND_ROW_FILTERS + i, filters[i + 5].buildDisplayItem());
+        for(var filter: filters) {
+            this.inventory.setItem(filter.slot, filter.buildDisplayItem());
         }
 
         // Next set the remaining 6 glass panes
@@ -137,17 +133,44 @@ public class ViewContext {
         return item;
     }
 
+    void hookInventoryClick(InventoryClickEvent event) {
+        event.setCancelled(true);
+
+        // handle button
+        final int slot = event.getSlot();
+
+        if(slot >= PAGE_SIZE) {
+            // try to find filter
+            Filter applied = null;
+            for(var filter: Filter.values()) {
+                if(filter.slot == slot) {
+                    applied = filter;
+                    break;
+                }
+            }
+
+            // if filter found, then apply it!
+            if(applied != null) {
+                this.setView(applied);
+                return;
+            }else{
+                // else check if next or previous page
+                // TODO
+            }
+        }
+    }
+
     public enum Filter {
-        ALL(Material.BOOKSHELF),
-        BREWING(CreativeCategory.BREWING, Material.GLASS_BOTTLE),
-        BUILDING_BLOCKS(CreativeCategory.BUILDING_BLOCKS, Material.BRICKS),
-        COMBAT(CreativeCategory.COMBAT, Material.NETHERITE_SWORD),
-        FOOD(CreativeCategory.FOOD, Material.GOLDEN_APPLE),
-        DECORATIONS(CreativeCategory.DECORATIONS, Material.COBBLESTONE_WALL),
-        MISC(CreativeCategory.MISC, Material.MUSIC_DISC_CAT),
-        REDSTONE(CreativeCategory.REDSTONE, Material.REDSTONE),
-        TOOLS(CreativeCategory.TOOLS, Material.DIAMOND_PICKAXE),
-        TRANSPORTATION(CreativeCategory.TRANSPORTATION, Material.MINECART)
+        ALL(Material.BOOKSHELF, FIRST_ROW_FILTERS),
+        BREWING(CreativeCategory.BREWING, Material.GLASS_BOTTLE, FIRST_ROW_FILTERS + 1),
+        BUILDING_BLOCKS(CreativeCategory.BUILDING_BLOCKS, Material.BRICKS, FIRST_ROW_FILTERS + 2),
+        COMBAT(CreativeCategory.COMBAT, Material.NETHERITE_SWORD, FIRST_ROW_FILTERS + 3),
+        FOOD(CreativeCategory.FOOD, Material.GOLDEN_APPLE, FIRST_ROW_FILTERS + 4),
+        DECORATIONS(CreativeCategory.DECORATIONS, Material.COBBLESTONE_WALL, SECOND_ROW_FILTERS),
+        MISC(CreativeCategory.MISC, Material.MUSIC_DISC_CAT, SECOND_ROW_FILTERS + 1),
+        REDSTONE(CreativeCategory.REDSTONE, Material.REDSTONE, SECOND_ROW_FILTERS + 2),
+        TOOLS(CreativeCategory.TOOLS, Material.DIAMOND_PICKAXE, SECOND_ROW_FILTERS + 3),
+        TRANSPORTATION(CreativeCategory.TRANSPORTATION, Material.MINECART, SECOND_ROW_FILTERS + 4)
         ;
 
         public static Filter fromMaterial(Material material) {
@@ -175,18 +198,21 @@ public class ViewContext {
             return item;
         }
 
-        Filter(Material material) {
+        Filter(Material material, int slot) {
             this.category = null;
             this.material = material;
+            this.slot = slot;
         }
 
-        Filter(CreativeCategory category, Material material) {
+        Filter(CreativeCategory category, Material material, int slot) {
             this.category = category;
             this.material = material;
+            this.slot = slot;
         }
 
         public final CreativeCategory category;
         public final Material material;
+        public final int slot;
 
         public Predicate<ItemStack> getPredicate() {
             if(this == ALL) {

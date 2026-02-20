@@ -1,6 +1,7 @@
 package org.r077a6r1an.modernWorld.machines.storagedatabase;
 
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.r077a6r1an.modernWorld.ModernWorld;
 
 import java.util.HashMap;
@@ -42,5 +43,12 @@ public class StorageGUIManager {
         if(!this.views.containsKey(player)) return;
         this.views.remove(player);
         this.plugin.getLog().debug("Currently " + this.views.size() + " viewers are registered.");
+    }
+
+    void hookInventoryClick(InventoryClickEvent event, Player player) {
+        if(!this.views.containsKey(player)) return;
+
+        this.plugin.getLog().debug("Player " + player.getName() + " interacted with database.");
+        this.views.get(player).hookInventoryClick(event);
     }
 }
