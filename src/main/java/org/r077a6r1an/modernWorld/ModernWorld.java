@@ -2,6 +2,7 @@ package org.r077a6r1an.modernWorld;
 
 import org.bukkit.block.Furnace;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.r077a6r1an.modernWorld.machines.AutoPlanter;
 import org.r077a6r1an.modernWorld.machines.BreakerLaser;
 import org.r077a6r1an.modernWorld.machines.FurnaceUplift;
 import org.r077a6r1an.modernWorld.recipes.ConcreteRecipes;
@@ -20,6 +21,9 @@ public final class ModernWorld extends JavaPlugin {
 
         // Activate furnace uplift
         new FurnaceUplift(this).start();
+
+        // Activate Auto planter
+        new AutoPlanter(this);
 
     }
 
