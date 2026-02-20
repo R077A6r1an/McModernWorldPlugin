@@ -1,10 +1,12 @@
 package org.r077a6r1an.modernWorld.machines.storagedatabase;
 
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.CreativeCategory;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.function.Predicate;
 
@@ -64,6 +66,64 @@ public class ViewContext {
         for(int i = 0; i < items.first.size(); i++) {
             this.inventory.setItem(i, items.first.get(i));
         }
+
+        //-------------------------------
+        // set the hotbar
+        // ------------------------------
+        for(int i = PAGE_SIZE; i < PAGE_SIZE + 9; i++) {
+            this.inventory.setItem(i, this.makeEmptyGlass());
+        }
+
+        // part the filter enums in two arrays
+        Filter[] filters = Filter.values();
+
+        final int FIRST_ROW_FILTERS = PAGE_SIZE + 9;
+        final int SECOND_ROW_FILTERS = PAGE_SIZE + 18;
+
+        for(int i = 0; i < 5; i++) {
+            this.inventory.setItem(FIRST_ROW_FILTERS + i, filters[i].buildDisplayItem());
+        }
+
+        for(int i = 0; i < 5; i++) {
+            this.inventory.setItem(SECOND_ROW_FILTERS + i, filters[i + 5].buildDisplayItem());
+        }
+
+        // Next set the remaining 6 glass panes
+        for(int i = 5; i < 9; i++) {
+            this.inventory.setItem(FIRST_ROW_FILTERS + i, this.makeEmptyGlass());
+        }
+
+        for(int i = 5; i < 7; i++) {
+            this.inventory.setItem(SECOND_ROW_FILTERS + i, this.makeEmptyGlass());
+        }
+
+        // Put back and forward items
+        this.inventory.setItem(SECOND_ROW_FILTERS + 7, this.makeBackItem());
+        this.inventory.setItem(SECOND_ROW_FILTERS + 8, this.makeAdvanceItem());
+    }
+
+    private ItemStack makeBackItem() {
+        ItemStack item = new ItemStack(Material.REDSTONE_TORCH);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(Component.text("Previous Page"));
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private ItemStack makeAdvanceItem() {
+        ItemStack item = new ItemStack(Material.ARROW);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(Component.text("Next Page"));
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private ItemStack makeEmptyGlass() {
+        ItemStack item = new ItemStack(Material.RED_STAINED_GLASS_PANE);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(Component.text(""));
+        item.setItemMeta(meta);
+        return item;
     }
 
     public enum Filter {
@@ -86,6 +146,22 @@ public class ViewContext {
 
             // else no such option
             return null;
+        }
+
+        public ItemStack buildDisplayItem() {
+            ItemStack item = new ItemStack(this.material);
+            ItemMeta meta = item.getItemMeta();
+            String name;
+
+            if(this.category == null) {
+                name = "Show All";
+            }else{
+                name = "Filter: " + this.category.name();
+            }
+
+            meta.displayName(Component.text(name));
+            item.setItemMeta(meta);
+            return item;
         }
 
         Filter(Material material) {
