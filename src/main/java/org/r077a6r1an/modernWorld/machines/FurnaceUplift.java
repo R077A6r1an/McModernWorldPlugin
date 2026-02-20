@@ -94,6 +94,25 @@ public class FurnaceUplift implements Listener {
             furnace.update();
         }
     }
+    private boolean isLightningRod(Material material) {
+        return switch (material) {
+            case Material.LIGHTNING_ROD, Material.WAXED_LIGHTNING_ROD,
+                 Material.EXPOSED_LIGHTNING_ROD, Material.OXIDIZED_LIGHTNING_ROD, Material.WAXED_EXPOSED_LIGHTNING_ROD,
+                 Material.WAXED_OXIDIZED_LIGHTNING_ROD, Material.WAXED_WEATHERED_LIGHTNING_ROD,
+                 Material.WEATHERED_LIGHTNING_ROD -> true;
+            default -> false;
+        };
+    }
+
+    private boolean isChest(Material material) {
+        return switch (material) {
+            case Material.CHEST, Material.COPPER_CHEST, Material.TRAPPED_CHEST, Material.WAXED_COPPER_CHEST,
+                 Material.EXPOSED_COPPER_CHEST, Material.OXIDIZED_COPPER_CHEST, Material.WAXED_EXPOSED_COPPER_CHEST,
+                 Material.WAXED_OXIDIZED_COPPER_CHEST, Material.WAXED_WEATHERED_COPPER_CHEST,
+                 Material.WEATHERED_COPPER_CHEST -> true;
+            default -> false;
+        };
+    }
 
     /**
      * Walk downward from furnace until chest or non-copper block.
@@ -102,10 +121,10 @@ public class FurnaceUplift implements Listener {
         Location cursor = furnaceLoc.clone().add(0, -1, 0);
         while (true) {
             Block b = cursor.getBlock();
-            if (b.getType() == Material.CHEST) {
+            if (isChest(b.getType())) {
                 return (Chest) b.getState();
             }
-            if (b.getType() == Material.LIGHTNING_ROD) {
+            if (isLightningRod(b.getType())) {
                 cursor.add(0, -1, 0);
                 continue;
             }
@@ -121,8 +140,8 @@ public class FurnaceUplift implements Listener {
         Location cursor = furnaceLoc.clone().add(0, +1, 0);
         while (true) {
             Block b = cursor.getBlock();
-            if (b.getType() == Material.CHEST) return (Chest) b.getState();
-            if (b.getType() == Material.COPPER_BLOCK || b.getType() == Material.LIGHTNING_ROD) {
+            if (isChest(b.getType())) return (Chest) b.getState();
+            if (isLightningRod(b.getType())) {
                 cursor.add(0, +1, 0);
                 continue;
             }
