@@ -4,6 +4,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Directional;
+import org.bukkit.block.data.Powerable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockRedstoneEvent;
@@ -25,13 +26,15 @@ public class BreakerLaser implements Listener {
 
         // Check if powered by lever
         boolean hasLever = false;
-        for (BlockFace face : BlockFace.values()) {
-            Block relative = block.getRelative(face);
-            if (relative.getType() == Material.LEVER) {
+
+        Block leverBlock = block.getRelative(((Directional)block.getBlockData()).getFacing());
+        if(leverBlock.getType() == Material.LEVER) {
+            // check for powered
+            if(((Powerable)leverBlock).isPowered()) {
                 hasLever = true;
-                break;
             }
         }
+
         if (!hasLever) return;
 
         // Get observer facing direction
