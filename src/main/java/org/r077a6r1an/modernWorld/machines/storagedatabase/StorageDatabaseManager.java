@@ -34,6 +34,10 @@ public class StorageDatabaseManager {
         this.databases.add(name);
     }
 
+    public boolean hasDatabase(String name) {
+        return this.databases.contains(name);
+    }
+
     public HashSet<String> getDatabases() {
         return this.databases;
     }

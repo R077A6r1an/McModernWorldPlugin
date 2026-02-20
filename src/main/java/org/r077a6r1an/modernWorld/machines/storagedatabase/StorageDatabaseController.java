@@ -23,6 +23,7 @@ public class StorageDatabaseController {
         this.registerDatabases();
         this.plugin.getLog().debug("Start StorageDatabaseController...");
         this.chestController.start(this.manager);
+        new BookKeyListener(this.manager, this.plugin).start();
     }
 
     public void stop() {
